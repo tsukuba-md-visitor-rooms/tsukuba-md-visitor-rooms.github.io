@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>742室 予約</title>
-<meta name="claude:search" content="Booking page for room 742, an office for up to two visiting PIs. It shows which desk is taken on a month timeline, a booking form that always asks for the host faculty member's contact details, previews of the automatic reply and the manager's notice, door-key set-up (Tsukuba ID card or a spare card) and room rules. Japanese and English, purple header. Similar to a meeting-room reservation page.">
+<meta name="claude:search" content="Booking page for room 742, an office for up to two visiting PIs. It shows which desk is taken on a month timeline read from the room calendar, a button to the host's Microsoft Forms application, door-key set-up (Tsukuba ID card or a spare card) and room rules. Japanese and English, purple header. Similar to a meeting-room reservation page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -93,6 +93,8 @@ textarea{min-height:84px}
 .mail .mh div{overflow-wrap:anywhere}
 .mail pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 Inter,"Noto Sans JP",sans-serif;overflow-wrap:anywhere}
 .empty{border:2px dashed var(--line);border-radius:12px;padding:22px;color:var(--mut)}
+.ask{border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:16px 18px}.ask h3{margin-top:0}
+.btn[aria-disabled=true]{opacity:.55;cursor:not-allowed}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;padding:0;margin:0;list-style:none}
 .rules li{background:var(--card);border:1.5px solid var(--line);padding:12px 14px;border-radius:8px}
 .key{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
@@ -114,7 +116,7 @@ footer{background:var(--pu);color:#fff;font-size:14px}
     <a href="#top"><span class="ja">空き状況</span><span class="en">Availability</span></a>
     <a href="#room"><span class="ja">部屋と設備</span><span class="en">The room</span></a>
     <a href="#how"><span class="ja">申込の流れ</span><span class="en">How to book</span></a>
-    <a href="#book"><span class="ja">申込フォーム</span><span class="en">Booking form</span></a>
+    <a href="#book"><span class="ja">申込</span><span class="en">Apply</span></a>
     <a href="#key"><span class="ja">鍵</span><span class="en">Keys</span></a>
     <a href="#rules"><span class="ja">ルール</span><span class="en">Rules</span></a>
     <a href="#contact"><span class="ja">連絡先</span><span class="en">Contact</span></a>
@@ -138,7 +140,6 @@ footer{background:var(--pu);color:#fff;font-size:14px}
         <button id="next" type="button" class="ghost" aria-label="Next month">›</button>
       </div>
       <div class="now" id="nowchips"></div>
-      <label class="check view" for="signed"><input type="checkbox" id="signed"><span><span class="ja">大学アカウントでサインインしたときの表示にする（試作用の切り替え）</span><span class="en">Show the signed-in view (prototype switch)</span></span></label>
       <div class="tl" id="tl"></div>
       <div class="legend">
         <span><i class="sw"></i><span class="ja">確定</span><span class="en">Confirmed</span></span>
@@ -146,7 +147,7 @@ footer{background:var(--pu);color:#fff;font-size:14px}
         <span><i class="sw t"></i><span class="ja">今日</span><span class="en">Today</span></span>
       </div>
       <table class="stack" id="list"></table>
-      <p class="small" style="margin-top:10px"><span class="ja">表の予約は見本です。誰でも見られる表示では区分と受入れ教員だけを出します。来訪者の名前は、大学アカウントでサインインした人にだけ見せます。メールと電話番号はどちらにも出しません。</span><span class="en">Bookings shown are samples. The public view shows only the programme and the host. Visitor names appear only to people signed in with a university account. Emails and phone numbers never appear.</span></p>
+      <p class="small" style="margin-top:10px"><span class="ja">予約表は部屋の予定表から30分ごとに読み込みます。出すのは区分と受入れ教員だけで、来訪者の名前・メール・電話番号は出しません。</span><span class="en">The table is read from the room calendar every 30 minutes. It shows only the programme and the host — never visitor names, emails or phone numbers.</span> <span id="upd"></span></p>
     </div>
   </div>
 </section>
@@ -192,57 +193,24 @@ footer{background:var(--pu);color:#fff;font-size:14px}
 
 <section class="band pale" id="book">
   <div class="in">
-    <h2><span class="ja">742室の申込フォーム</span><span class="en">Booking form for room 742</span></h2>
-    <p><span class="ja">申し込むのは受入れ教員です。本番は大学アカウントでサインインして使う Microsoft Forms になります。ここでは入れる項目と、送られるメールの見本を確かめられます。</span><span class="en">The host faculty member applies. In production this is a Microsoft Form used after signing in with a university account. Here you can check the fields and preview the emails it sends.</span></p>
+    <h2><span class="ja">742室の申込</span><span class="en">Apply for room 742</span></h2>
+    <p><span class="ja">申し込むのは受入れ教員です。大学アカウントでサインインして、Microsoft Forms から送ってください。来訪者の方は、受入れ教員に依頼してください。</span><span class="en">The host faculty member applies, signed in with a university account, through Microsoft Forms. Visitors: please ask your host to apply.</span></p>
     <div class="formwrap">
-      <form id="f" novalidate>
-        <p class="signin"><span class="ja">サインイン中：受入れ教員の大学アカウント（試作のため見本）</span><span class="en">Signed in: the host's university account (sample in this prototype)</span></p>
-        <fieldset class="host">
-          <legend><span class="ja">申込者（受入れ教員）</span><span class="en">Applicant (host faculty member)</span></legend>
-          <p class="small"><span class="ja">滞在中の連絡と、鍵やトラブルの責任窓口になります。氏名とメールは本番ではサインインしたアカウントから入ります。</span><span class="en">You are the contact for the stay, the key and any problems. In production your name and email come from your account.</span></p>
-          <div class="f">
-            <label for="hName"><span class="ja">氏名</span><span class="en">Name</span><span class="req">*</span><input id="hName" required></label>
-            <label for="hDept"><span class="ja">所属（研究室）</span><span class="en">Department or lab</span><span class="req">*</span><input id="hDept" required></label>
-            <label for="hMail"><span class="ja">メール（大学）</span><span class="en">University email</span><span class="req">*</span><input id="hMail" type="email" required></label>
-            <label for="hTel"><span class="ja">電話・内線</span><span class="en">Phone or extension</span><span class="req">*</span><input id="hTel" type="tel" required></label>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend><span class="ja">期間と人数</span><span class="en">Dates and people</span></legend>
-          <div class="f">
-            <label for="start"><span class="ja">開始日</span><span class="en">First day</span><span class="req">*</span><input id="start" type="date" required></label>
-            <label for="end"><span class="ja">終了日</span><span class="en">Last day</span><span class="req">*</span><input id="end" type="date" required></label>
-            <label for="people"><span class="ja">人数</span><span class="en">People</span><span class="req">*</span><select id="people" required><option>1</option><option>2</option></select></label>
-          </div>
-          <label style="margin-top:12px"><span class="ja">区分</span><span class="en">Programme</span><span class="req">*</span></label>
-          <div class="radios">
-            <label><input type="radio" name="prog" id="pLotus" value="LOTUS" checked>LOTUS</label>
-            <label><input type="radio" name="prog" id="pVpi" value="Visiting PI">Visiting PI</label>
-            <label><input type="radio" name="prog" id="pOther" value="Other"><span class="ja">その他</span><span class="en">Other</span></label>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend><span class="ja">来訪者</span><span class="en">Visitor</span></legend>
-          <div class="f">
-            <label for="uName"><span class="ja">氏名（ローマ字）</span><span class="en">Full name</span><span class="req">*</span><input id="uName" required autocomplete="off"></label>
-            <label for="uAff"><span class="ja">所属機関・部署</span><span class="en">Institution and department</span><span class="req">*</span><input id="uAff" required autocomplete="off"></label>
-            <label for="uType"><span class="ja">身分</span><span class="en">Status</span><span class="req">*</span><select id="uType" required><option value="PI">PI・教員 / PI or faculty</option><option value="Student">学生 / Student</option><option value="Other">その他 / Other</option></select></label>
-            <label for="uMail"><span class="ja">メール（受付メールの CC）</span><span class="en">Email (copied on the receipt)</span><span class="req">*</span><input id="uMail" type="email" required autocomplete="off"></label>
-            <label for="uTel"><span class="ja">滞在中の電話</span><span class="en">Phone during the stay</span><input id="uTel" type="tel" autocomplete="off"></label>
-          </div>
-        </fieldset>
-        <fieldset>
-<legend><span class="ja">鍵とその他</span><span class="en">Keys and notes</span></legend><p class="small" style="margin:0 0 8px"><span class="ja">部屋の鍵（SESAME）の使い方を選んでください。</span><span class="en">Choose how the visitor will open the door (SESAME lock).</span></p><label class="check" for="kId" style="margin-bottom:8px"><input type="radio" name="k742" id="kId"><span><span class="ja">筑波大学の学生証・職員証を鍵として登録する</span><span class="en">Register a University of Tsukuba student or staff ID card as the key</span></span></label><label class="check" for="kCard" style="margin-bottom:8px"><input type="radio" name="k742" id="kCard" checked><span><span class="ja">予備カードを借りる（筑波大学の身分証がない場合）</span><span class="en">Borrow a spare card (no Tsukuba ID card)</span></span></label><label class="check" for="kNone" style="margin-bottom:8px"><input type="radio" name="k742" id="kNone"><span><span class="ja">不要（すでに登録済み など）</span><span class="en">Not needed (already registered, etc.)</span></span></label><div class="f" style="margin-top:10px"><label for="pickup"><span class="ja">鍵の手続きの希望日（登録または受け取り）</span><span class="en">Preferred day for the key set-up (registration or pick-up)</span><input id="pickup" type="date"></label></div>
-          <label for="note" style="margin-top:10px"><span class="ja">目的・連絡事項</span><span class="en">Purpose and notes</span><textarea id="note"></textarea></label>
-          <label class="check" for="agree" style="margin-top:12px"><input type="checkbox" id="agree" required><span><span class="ja">ルールを来訪者に伝え、守ってもらいます</span><span class="en">I will pass the rules to the visitor and make sure they are followed</span></span></label>
-        </fieldset>
-        <button type="submit"><span class="ja">申込内容を確かめる</span><span class="en">Check my request</span></button>
-        <div id="fmsg" class="msg" role="status"></div>
-      </form>
-      <div id="mails">
-        <div class="empty"><span class="ja">フォームを送ると、ここに「申込者（受入れ教員）への自動返信」と「管理者への通知」の見本が出ます。プロトタイプなので実際には送られません。</span><span class="en">Submit the form to preview the automatic reply and the manager's notification. Nothing is actually sent from this prototype.</span></div>
+      <div class="ask">
+        <h3><span class="ja">フォームで聞くこと</span><span class="en">What the form asks</span></h3>
+        <ul><li><span class="ja">期間（開始日・終了日）と人数（2名まで）</span><span class="en">Dates and number of people (up to two)</span></li><li><span class="ja">区分（LOTUS・Visiting PI・その他）</span><span class="en">Programme (LOTUS, Visiting PI or other)</span></li><li><span class="ja">来訪者の氏名（ローマ字）・所属・身分・メール（受付メールの CC に入ります）</span><span class="en">The visitor's name, institution, status and email (copied on the receipt)</span></li><li><span class="ja">部屋の鍵：筑波大学の身分証を登録するか、予備カードを借りるか。手続きの希望日</span><span class="en">Door key: register a Tsukuba ID card or borrow a spare card, and a preferred day for it</span></li><li><span class="ja">受入れ教員の所属と電話・内線、目的・連絡事項</span><span class="en">Your department and phone or extension, the purpose and any notes</span></li></ul>
+        <p class="small"><span class="ja">受入れ教員の氏名とメールは、サインインしたアカウントから入ります。</span><span class="en">Your name and email come from the account you sign in with.</span></p>
+      </div>
+      <div class="ask">
+        <h3><span class="ja">送ったあと</span><span class="en">After you send it</span></h3>
+        <ul>
+          <li><span class="ja">受入れ教員に受付のメールが届きます（来訪者に CC）。予約表には「仮押さえ」として出ます。</span><span class="en">You get a receipt by email (visitor in CC). The booking appears as “on hold”.</span></li>
+          <li><span class="ja">管理者が確かめて、確定のメールを送ります。予約表は「確定」に変わります。</span><span class="en">The manager checks it and sends a confirmation; the booking turns “confirmed”.</span></li>
+          <li><span class="ja">ほかの予約と重なるなどで受けられないときは、理由を添えてメールで知らせます。</span><span class="en">If it cannot be accepted (for example, it overlaps another booking), you are told why by email.</span></li>
+        </ul>
       </div>
     </div>
+    <div class="row" style="margin-top:18px"><span class="btn" aria-disabled="true"><span class="ja">申込フォームは準備中です</span><span class="en">The application form is being prepared</span></span></div>
   </div>
 </section>
 
@@ -283,23 +251,47 @@ footer{background:var(--pu);color:#fff;font-size:14px}
 </main>
 
 <footer class="band">
-  <div class="in"><span class="ja">742室を管理するがん免疫治療学研究室の試作ページです（2026年12月、大学の公式ページではありません）。予約の表示、ルール、連絡先は見本または案です。</span><span class="en">Prototype by the lab that manages room 742 (December 2026; not an official university page). Bookings, rules and contacts are samples or drafts.</span></div>
+  <div class="in"><span class="ja">742室を管理するがん免疫治療学研究室のページです（大学の公式ページではありません）。ルールと連絡先は案です。</span><span class="en">Run by the lab that manages room 742 (not an official university page). Rules and contacts are drafts.</span></div>
 </footer>
 
 <script>
 {
-  const R = {"id": "742", "keys": [{"id": "kId", "ja": "身分証の登録", "en": "ID card registration"}, {"id": "kCard", "ja": "予備カードの貸出", "en": "spare card loan"}], "seats": [{"id": "a", "ja": "席A", "en": "Desk A"}, {"id": "b", "ja": "席B", "en": "Desk B"}], "book": [{"seat": "a", "s": "2026-12-21", "e": "2026-12-26", "name": "三嶋研", "ja": "管理研究室（空き日）", "en": "Managing lab (free days)", "host": "三嶋", "hostEn": "Mishima", "st": "ok"}, {"seat": "a", "s": "2027-01-12", "e": "2027-01-16", "name": "来訪者 A / Visitor A", "ja": "Visiting PI", "en": "Visiting PI", "host": "受入れ教員 A", "hostEn": "Host A", "st": "ok"}, {"seat": "a", "s": "2027-02-22", "e": "2027-03-20", "name": "来訪者 B / Visitor B", "ja": "LOTUS", "en": "LOTUS", "host": "三嶋", "hostEn": "Mishima", "st": "ok"}, {"seat": "b", "s": "2027-03-08", "e": "2027-03-14", "name": "来訪者 C / Visitor C", "ja": "LOTUS", "en": "LOTUS", "host": "受入れ教員 B", "hostEn": "Host B", "st": "hold"}]};
+  const R = {"id": "742", "seats": [{"id": "a", "ja": "席A", "en": "Desk A"}, {"id": "b", "ja": "席B", "en": "Desk B"}]};
+  R.book = [];
+  let meta = null;
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const L = () => root.lang === 'en';
   const today = new Date(); today.setHours(0, 0, 0, 0);
   let cur = new Date(today.getFullYear(), today.getMonth(), 1);
   const fmt = d => L() ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : (d.getMonth() + 1) + '/' + d.getDate();
-  const sig = () => $('signed').checked;
   const seatName = id => { const s = R.seats.find(x => x.id === id); return L() ? s.en : s.ja; };
+  const label = b => { const p = L() ? b.en : b.ja, h = L() ? b.hostEn : b.host; return h ? p + ' / ' + h : p; };
+
+  // 同じ席で期間が重なる予約は、段を分けて並べる
+  function lanes(list) {
+    const ends = [], at = new Map();
+    for (const b of list.slice().sort((x, y) => x.s.localeCompare(y.s))) {
+      let i = ends.findIndex(e => e < b.s);
+      if (i < 0) { i = ends.length; ends.push(b.e); } else ends[i] = b.e;
+      at.set(b, i);
+    }
+    return [at, Math.max(1, ends.length)];
+  }
+
+  function status() {
+    const el = $('upd');
+    if (!meta) { el.textContent = L() ? 'Loading…' : '読み込み中…'; return; }
+    if (meta.error) { el.textContent = L() ? 'The booking table could not be loaded. Please try again later.' : '予約表を読み込めませんでした。時間をおいて開き直してください。'; return; }
+    if (!meta.configured) { el.textContent = L() ? '(The booking table is not connected yet.)' : '（予約表はまだ準備中です）'; return; }
+    const g = new Date(meta.generated);
+    const t = L() ? g.toLocaleString('en-GB', { timeZone: 'Asia/Tokyo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' JST'
+      : g.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const old = Date.now() - g.getTime() > 3 * 3600e3;
+    el.textContent = (L() ? 'Updated ' : '更新：') + t + (old ? (L() ? ' — not updated for a while; ask the manager if this looks wrong.' : '（しばらく更新されていません。おかしいときは管理者へ）') : '');
+  }
 
   function draw() {
     const y = cur.getFullYear(), m = cur.getMonth(), n = new Date(y, m + 1, 0).getDate();
@@ -309,27 +301,29 @@ footer{background:var(--pu);color:#fff;font-size:14px}
     const tmark = today >= first && today <= last ? '<span class="today" style="left:' + ((today.getDate() - 0.5) / n * 100) + '%"></span>' : '';
     let html = '<div></div><div class="scale">' + [1, 5, 10, 15, 20, 25, n].map(d => '<span style="left:' + ((d - 0.5) / n * 100) + '%">' + d + '</span>').join('') + '</div>';
     for (const s of R.seats) {
-      const bars = R.book.filter(b => b.seat === s.id && pd(b.e) >= first && pd(b.s) <= last).map(b => {
+      const mine = R.book.filter(b => b.seat === s.id && pd(b.e) >= first && pd(b.s) <= last);
+      const [at, k] = lanes(mine);
+      const bars = mine.map(b => {
         const a = pd(b.s) < first ? 1 : pd(b.s).getDate(), z = pd(b.e) > last ? n : pd(b.e).getDate();
-        const t = (sig() ? b.name + ' · ' : '') + (L() ? b.en : b.ja) + ' / ' + (L() ? b.hostEn : b.host);
-        return '<span class="bar ' + (b.st === 'hold' ? 'hold' : '') + '" style="left:' + ((a - 1) / n * 100) + '%;width:' + ((z - a + 1) / n * 100) + '%" title="' + esc(t) + '">' + esc(t) + '</span>';
+        const t = label(b);
+        return '<span class="bar ' + (b.st === 'hold' ? 'hold' : '') + '" style="left:' + ((a - 1) / n * 100) + '%;width:' + ((z - a + 1) / n * 100) + '%;top:' + (5 + at.get(b) * 38) + 'px;height:34px;bottom:auto" title="' + esc(t) + '">' + esc(t) + '</span>';
       }).join('');
-      html += '<div class="lab">' + esc(L() ? s.en : s.ja) + '</div><div class="track"><div class="days" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))">' + cells + '</div>' + bars + tmark + '</div>';
+      html += '<div class="lab">' + esc(L() ? s.en : s.ja) + '</div><div class="track" style="height:' + (6 + k * 38) + 'px"><div class="days" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))">' + cells + '</div>' + bars + tmark + '</div>';
     }
     $('tl').innerHTML = html;
     const rows = R.book.filter(b => pd(b.e) >= first && pd(b.s) <= last).sort((a, b) => a.s.localeCompare(b.s));
     const H = (L() ? ['Desk', 'Dates', 'Programme', 'Host', 'Status'] : ['席', '期間', '区分', '受入れ教員', '状態']);
-    if (sig()) H.splice(2, 0, L() ? 'Visitor' : '来訪者');
+    const empty = !meta ? (L() ? 'Loading…' : '読み込み中…') : meta.error ? (L() ? 'Could not load the bookings.' : '予約を読み込めませんでした。') : (L() ? 'No bookings this month.' : 'この月の予約はありません。');
     $('list').innerHTML = '<thead><tr>' + H.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + (rows.length ? rows.map(b =>
-      '<tr><td>' + esc(seatName(b.seat)) + '</td><td>' + esc(fmt(pd(b.s)) + '–' + fmt(pd(b.e))) + '</td>' + (sig() ? '<td>' + esc(b.name) + '</td>' : '') + '<td>' + esc(L() ? b.en : b.ja) + '</td><td>' + esc(L() ? b.hostEn : b.host) + '</td><td>' + (b.st === 'hold' ? (L() ? 'On hold' : '仮押さえ') : (L() ? 'Confirmed' : '確定')) + '</td></tr>'
-    ).join('') : '<tr><td colspan="6">' + (L() ? 'No bookings this month.' : 'この月の予約はありません。') + '</td></tr>') + '</tbody>';
+      '<tr><td data-l="' + H[0] + '">' + esc(seatName(b.seat)) + '</td><td data-l="' + H[1] + '">' + esc(fmt(pd(b.s)) + '–' + fmt(pd(b.e))) + '</td><td data-l="' + H[2] + '">' + esc(L() ? b.en : b.ja) + '</td><td data-l="' + H[3] + '">' + esc(L() ? b.hostEn : b.host) + '</td><td data-l="' + H[4] + '">' + (b.st === 'hold' ? (L() ? 'On hold' : '仮押さえ') : (L() ? 'Confirmed' : '確定')) + '</td></tr>'
+    ).join('') : '<tr><td colspan="5">' + empty + '</td></tr>') + '</tbody>';
     const nx = R.book.filter(b => pd(b.s) > today).sort((a, b) => a.s.localeCompare(b.s))[0];
     $('nowchips').innerHTML = '<span class="chip">' + (L() ? 'Today' : '今日') + ' ' + esc(fmt(today)) + '</span>' + R.seats.map(s => {
       const b = R.book.find(x => x.seat === s.id && pd(x.s) <= today && pd(x.e) >= today);
       return '<span class="chip ' + (b ? 'busy' : '') + '">' + esc(L() ? s.en : s.ja) + ' ' + (b ? (L() ? 'in use' : '使用中') : (L() ? 'free' : '空き')) + '</span>';
     }).join('') + (nx ? '<span class="chip">' + (L() ? 'Next booking from ' : '次の予約 ') + esc(fmt(pd(nx.s))) + '</span>' : '');
+    status();
   }
-  $('signed').addEventListener('change', draw);
   $('prev').addEventListener('click', () => { cur = new Date(cur.getFullYear(), cur.getMonth() - 1, 1); draw(); });
   $('next').addEventListener('click', () => { cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1); draw(); });
   $('tod').addEventListener('click', () => { cur = new Date(today.getFullYear(), today.getMonth(), 1); draw(); });
@@ -351,69 +345,19 @@ footer{background:var(--pu);color:#fff;font-size:14px}
   }
   $('lang').addEventListener('click', () => setLang(L() ? 'ja' : 'en'));
 
-  const f = $('f');
-  f.addEventListener('submit', ev => {
-    ev.preventDefault();
-    const msg = $('fmsg'); msg.className = 'msg'; msg.textContent = '';
-    if (!f.checkValidity()) { f.reportValidity(); msg.className = 'msg err'; msg.textContent = L() ? 'Please fill in the required fields (*).' : '* の項目を入れてください。'; return; }
-    const v = id => $(id).value.trim();
-    const s = pd(v('start')), e = pd(v('end'));
-    if (e < s) { msg.className = 'msg err'; msg.textContent = L() ? 'The last day is before the first day.' : '終了日が開始日より前になっています。'; return; }
-    const prog = document.querySelector('input[name=prog]:checked').value;
-    const clash = R.book.filter(b => pd(b.s) <= e && pd(b.e) >= s);
-    const full = R.seats.every(x => clash.some(b => b.seat === x.id));
-    const per = v('start') + ' – ' + v('end');
-    const keys = R.keys.filter(k => $(k.id).checked);
-    const reply =
-`${v('hName')} 先生 / Dear ${v('hName')},
-
-${v('uName')}（${v('uAff')}）の ${R.id}室 利用申込を受け付けました。管理者が確認し、改めて確定のメールを送ります。
-We have received your request for room ${R.id} for ${v('uName')} (${v('uAff')}). The manager will check it and send a confirmation.
-
-部屋 Room: ${R.id}（${v('people')}名 / people）
-期間 Dates: ${per}
-区分 Programme: ${prog}
-来訪者 Visitor: ${v('uName')}（${v('uType')}）
-鍵 Keys: ${keys.length ? keys.map(k => k.ja + ' / ' + k.en).join('、') + (v('pickup') ? '（希望日 / preferred day: ' + v('pickup') + '）' : '') : '不要 / none'}
-
-ルール Rules: 予約ページの「ルール」を来訪者にお伝えください / please share the Rules section of the booking page with the visitor.
-このメールに心当たりがない場合は、管理者へお知らせください。
-If you did not make this request, please tell the manager.
-
-${R.id}室 管理者（736室） / Room ${R.id} manager (room 736)`;
-    const admin =
-`${R.id}室に新しい利用申込があります。
-
-期間: ${per}（${v('people')}名）
-区分: ${prog}
-重なり: ${clash.length ? (full ? '満席の日があります — ' : '既存の予約あり — ') + clash.map(b => seatName(b.seat) + ' ' + b.s + '〜' + b.e).join(', ') : 'なし'}
-
-【申込者（受入れ教員）】${v('hName')} / ${v('hDept')}
-メール: ${v('hMail')}　電話: ${v('hTel')}
-
-【来訪者】${v('uName')} / ${v('uAff')} / ${v('uType')}
-メール: ${v('uMail')}　電話: ${v('uTel') || '—'}
-
-鍵: ${keys.length ? keys.map(k => k.ja).join('、') + '（希望日 ' + (v('pickup') || '未記入') + '）' : '不要'}
-目的・連絡事項: ${v('note') || '—'}
-
-管理者ページで承認・席の割り当てをしてください。`;
-    $('mails').innerHTML =
-      '<div class="mail"><div class="mh"><div><b>' + (L() ? 'Automatic reply to the applicant' : '申込者（受入れ教員）への自動返信') + '</b></div><div>To: ' + esc(v('hMail')) + '</div><div>Cc: ' + esc(v('uMail')) + '</div><div>' + esc('【受付】' + R.id + '室 利用申込 / Booking request received (' + per + ')') + '</div></div><pre>' + esc(reply) + '</pre></div>' +
-      '<div class="mail"><div class="mh"><div><b>' + (L() ? 'Notice to the manager' : '管理者への通知') + '</b></div><div>To: ' + (L() ? 'manager mailbox' : '管理者（共有メールボックス）') + '</div><div>' + esc('【新規申込】' + R.id + '室 ' + per + ' ' + v('uName') + '（申込: ' + v('hName') + '）') + '</div></div><pre>' + esc(admin) + '</pre></div>' +
-      '<p class="small">' + (L() ? 'Preview only. Nothing was sent.' : '見本です。実際には送っていません。') + '</p>';
-    msg.textContent = clash.length ? (L() ? 'Preview ready. Note: other bookings overlap these dates.' : '見本を作りました。この期間には、ほかの予約が重なっています。') : (L() ? 'Preview ready on the right (or below on a phone).' : '右（スマホでは下）に見本を出しました。');
-    f.reset();
-    if (innerWidth < 900) $('mails').scrollIntoView({ block: 'start' });
-  });
-
-  const d0 = new Date();
-  $('start').min = ymd(d0); $('end').min = ymd(d0);
   let saved = null;
   try { saved = localStorage.getItem('room-' + R.id + '-lang'); } catch (e) {}
   setLang(saved || (/^ja/i.test(navigator.language || '') ? 'ja' : 'en'));
+
+  fetch('bookings.json', { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(j => {
+      meta = j;
+      R.book = (j.events || []).map(b => Object.assign({}, b, { seat: R.seats.some(x => x.id === b.seat) ? b.seat : R.seats[0].id }));
+      draw();
+    })
+    .catch(() => { meta = { error: true }; draw(); });
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

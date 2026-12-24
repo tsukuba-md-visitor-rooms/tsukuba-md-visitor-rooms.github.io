@@ -1,2 +1,4 @@
 .DS_Store
 .env
+docs/*/bookings.json
+__pycache__/

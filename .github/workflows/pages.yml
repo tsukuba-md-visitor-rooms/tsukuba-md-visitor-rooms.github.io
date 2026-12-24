@@ -1,0 +1,60 @@
+# 部屋の予定表から予約表（bookings.json）を作り、docs/ と一緒に GitHub Pages へ出す。
+# 予約表はリポジトリにコミットしない（公開される履歴に残さないため）。
+name: ページを作って公開する
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "7,37 * * * *" # 30分ごと（時刻は UTC）
+    - cron: "0 3 1 * *" # 毎月1日：定期実行が止まらないようにつけ直す
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event.schedule != '0 3 1 * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 予約表を部屋の予定表から読み込む
+        env:
+          ICS_742: ${{ secrets.ICS_742 }}
+          ICS_331: ${{ secrets.ICS_331 }}
+        run: python3 scripts/ics2json.py docs
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # 公開リポジトリの定期実行は、60日コミットがないと GitHub が止める。月に1回つけ直して止まらないようにする
+  keepalive:
+    if: github.event.schedule == '0 3 1 * *'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/pages.yml/enable"
